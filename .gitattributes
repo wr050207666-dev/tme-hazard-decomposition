@@ -1,0 +1,10 @@
+* text=auto
+*.py text eol=lf
+*.csv text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.wasm binary
+*.f32 binary
+*.u16 binary
+*.bin binary
+*.npz binary

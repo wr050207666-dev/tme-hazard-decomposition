@@ -1,0 +1,85 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>黑色素瘤细胞状态风险图谱</title>
+<style>
+body{background:#f5f8fa;color:#182c3e;font:16px/1.55 'Microsoft YaHei',sans-serif;margin:0}
+main{max-width:1080px;margin:auto;padding:30px 20px}
+h1{font-size:32px;margin-bottom:8px} p{max-width:820px}
+section{background:white;border:1px solid #d7e1e7;border-radius:12px;padding:20px;margin-top:20px}
+label,button,select{font:inherit} button,select{padding:6px 12px;margin:4px 8px 6px 0}
+textarea{width:100%;box-sizing:border-box;height:110px;font:13px monospace} 
+.row{display:grid;grid-template-columns:minmax(110px,2fr) minmax(140px,3fr) 105px;gap:8px;align-items:center;margin:6px 0}
+.track{background:#eef3f6;height:15px;position:relative;border-radius:2px}
+.track:after{content:'';position:absolute;left:50%;height:100%;border-left:1px solid #657685}
+.bar{position:absolute;height:100%;border-radius:2px}
+#score{font-size:22px;font-weight:bold} #error{color:#9b2428} small{display:block;margin-top:14px}
+</style>
+<main><h1>黑色素瘤细胞状态风险图谱</h1>
+<p>选一个匿名研究示例，或粘贴同一模型输出的 20 个状态比例。每个状态的贡献等于比例乘以该状态的 Cox 系数。研究演示仅用于解释模型分数。</p>
+<section><label for="case">匿名患者示例</label>
+<select id="case"><option value="0">较低模型分数</option><option value="1">中间模型分数</option><option value="2">较高模型分数</option></select>
+<details><summary>填写自己的状态比例</summary>
+<p>输入两列 CSV，第一列是状态名，第二列是比例。可用 <a href="原型_20状态比例示例.csv" download>CSV 示例</a>替换数值。</p>
+<textarea id="input" aria-label="状态比例 CSV"></textarea>
+<button id="calculate">计算风险图谱</button><p id="error" role="alert"></p>
+</details></section>
+<section><div id="score"></div><p>左侧为负向贡献，右侧为正向贡献。每个状态右侧的数值与图条对应。</p>
+<div id="bars"></div><small>同一参考状态和系数下可以比较示例。分数是 Cox 模型的线性预测量。</small></section>
+</main><script>
+const model = {"ids": ["B.cell__B_lineage", "B.cell__unresolved", "CAF__unresolved", "Endo.__unresolved", "Macrophage__unresolved", "Mal__unresolved", "NK__unresolved", "T.CD4__T_dysfunction_candidate", "T.CD4__T_memory_stemlike_candidate", "T.CD4__cytotoxic_program", "T.CD4__unresolved", "T.CD8__T_dysfunction_candidate", "T.CD8__T_memory_stemlike_candidate", "T.CD8__cytotoxic_program", "T.CD8__unresolved", "T.cell__T_dysfunction_candidate", "T.cell__T_memory_stemlike_candidate", "T.cell__cytotoxic_program", "T.cell__unresolved", "Undefined__unassigned"], "beta": [38.6845461191359, -6.500150004189011, 1.1499487443647312, 3.609849908246783, 1.6407176866470268, 1.3242370728085155, -10.36324265330722, -28.569876234329133, -76.36577597891522, -2.61085799169885, -2.048176528534488, -33.29189738166297, 28.781422648294782, 14.29589061806516, 6.738316224183387, -79.72369125557687, 86.0350028044051, 31.086696902077215, 63.23554675494155, 0.0], "examples": [[0.012626770685528754, 0.07502343107398701, 0.054656507318668446, 0.01773209740076709, 0.13642918423829542, 0.48157457888896715, 0.0036259541966501274, 0.011490072890183, 0.007553839360298298, 0.007179380401339586, 0.004683724860115035, 0.05043629445026454, 0.011375548918977074, 0.01286611136947613, 0.03487478008241851, 0.004772134379663839, 0.006751245247301085, 0.017067967592083733, 0.001624595287921693, 0.047656080284014024], [0.0005319499931033533, 0.00682485955142198, 0.030981181829042193, 0.015636812292232793, 0.04974586557242944, 0.7937427844556987, 0.0004375775648179925, 0.0009728285755774557, 0.00036749882913156284, 0.004098311077960659, 0.00021285898485956523, 0.017515434358202242, 0.002354888989652304, 0.008853251938575113, 0.03601185693034825, 0.0003813624450441644, 0.0004253356772654371, 0.004421203373424554, 0.0004697014217498463, 0.026014488331849606], [1.2038207889308872e-05, 4.06655611176511e-05, 0.06426487766961886, 0.03532663123573343, 0.010832182433720305, 0.8570441493947207, 8.296182610223468e-05, 7.224409218697936e-05, 4.737415159106195e-05, 0.0005283773945403136, 1.864752352798149e-05, 0.000458533688052043, 0.0001033260485854004, 0.00012089710725060598, 0.000820727827920642, 2.52909898246223e-05, 4.04271916669488e-05, 0.00011242024947422102, 1.3974520829185266e-05, 0.030034585267343254]]};
+const byId = id => document.getElementById(id);
+function draw(weights) {
+ const contributions = weights.map((value, i) => value * model.beta[i]);
+ const total = contributions.reduce((sum, value) => sum + value, 0);
+ const scale = Math.max(...contributions.map(Math.abs), 1e-10);
+ byId('score').textContent = '模型风险分数  ' + total.toFixed(4);
+ byId('bars').replaceChildren();
+ contributions.forEach((value, i) => {
+   const row = document.createElement('div');
+   row.className = 'row';
+   const name = document.createElement('span');
+   name.textContent = model.ids[i].replace('__', ' · ').replaceAll('_', ' ');
+   const track = document.createElement('div');
+   track.className = 'track';
+   const bar = document.createElement('div');
+   bar.className = 'bar';
+   const width = Math.abs(value) / scale * 50;
+   bar.style.width = width + '%';
+   bar.style.left = (value < 0 ? 50 - width : 50) + '%';
+   bar.style.background = value < 0 ? '#157e90' : '#c24930';
+   track.append(bar);
+   const number = document.createElement('span');
+   number.textContent = (value > 0 ? '+' : '') + value.toFixed(4);
+   row.append(name, track, number);
+   byId('bars').append(row);
+ });
+}
+function populate() {
+ const selected = model.examples[Number(byId('case').value)];
+ byId('input').value = ['state_id,abundance', ...model.ids.map((id, i) => id + ',' + selected[i])].join('\n');
+ byId('error').textContent = '';
+ draw(selected);
+}
+byId('case').addEventListener('change', populate);
+byId('calculate').addEventListener('click', () => {
+ try {
+   const rows = byId('input').value.trim().split(/\r?\n/).map(row => row.split(',').map(cell => cell.trim()));
+   if (rows[0]?.[0] === 'state_id') rows.shift();
+   const values = new Map(rows);
+   const weights = model.ids.map(id => Number(values.get(id)));
+   if (rows.length !== 20 || values.size !== 20 ||
+       rows.some(row => row.length !== 2 || !row[1]) ||
+       weights.some(value => !Number.isFinite(value) || value < 0 || value > 1)) {
+     throw new Error('请为 20 个状态各填一行，名称与示例一致，比例须在 0 到 1 之间。');
+   }
+   if (Math.abs(weights.reduce((sum, value) => sum + value, 0) - 1) > 0.00001) {
+     throw new Error('20 个状态的比例加起来应接近 1。');
+   }
+   byId('error').textContent = '';
+   draw(weights);
+ } catch (error) {
+   byId('error').textContent = error.message;
+ }
+});
+populate();
+</script></html>

@@ -1,0 +1,9 @@
+group_id,display_name,reference_cells,coef,reference
+malignant,肿瘤细胞,2018,0.7446690025573236,False
+t_cell,T 细胞,3282,-3.4474063358058178,False
+b_cell,B 细胞,857,-0.59322248628280283,False
+macrophage,巨噬细胞,420,-1.2969345248151969,False
+fibroblast,成纤维细胞,106,0.8027594841923219,False
+endothelial,血管内皮细胞,104,4.2239965645473552,False
+nk,NK 细胞,92,9.1247195886936137,False
+unassigned,未归类细胞,307,0,True

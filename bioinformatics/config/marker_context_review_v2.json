@@ -1,0 +1,7 @@
+{
+  "scope": "Post-hoc differential-interpretation checks prompted by v2 inspection. Not independent validation; no survival outcome used. These panels do not change the original frozen clustering protocol.",
+  "panels": {
+    "Treg_context": {"genes": ["FOXP3", "IL2RA", "IKZF2"], "note": "Check regulatory-T-like evidence before interpreting CD4 checkpoint expression as exhaustion. Expression alone does not establish suppressive function.", "source": "https://insight.jci.org/articles/view/161438"},
+    "Plasma_context": {"genes": ["MZB1", "SDC1", "PRDM1", "CD38"], "note": "Check plasma-cell-like signal in original T-labelled cells. PRDM1/CD38 also participate in T-cell programs; a positive score alone does not establish plasma identity. Require coordinated identity evidence, including T-marker weakness and MZB1/SDC1 expression. No automatic reannotation, contamination or doublet call.", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9677434/"}
+  }
+}

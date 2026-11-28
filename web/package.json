@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "scripts": {
+    "build:inference": "asc inference/core.ts -o dist/inference.wasm --enable simd --runtime stub --importMemory -O3 --noAssert && node inference/stamp-assets.mjs",
+    "test": "node --test inference/validation.test.cjs"
+  },
+  "devDependencies": {
+    "assemblyscript": "^0.28.20"
+  }
+}

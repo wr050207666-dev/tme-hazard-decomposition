@@ -1,0 +1,82 @@
+{
+  "k": 2,
+  "train_silhouette": 0.507597605204438,
+  "k_candidates": {
+    "2": 0.507597605204438,
+    "3": 0.44155094695302877,
+    "4": 0.34729449002680957,
+    "5": 0.3549468852468651
+  },
+  "profile_basis": "Fixed state Cox coefficient multiplied by state abundance; train-only scaling and k selection; not survival-selected",
+  "cohort_scope": "Formal corrected 455-patient cohort; frozen seed-0 scSurv/deconvolution; new marker-reclustered state map.",
+  "train": {
+    "n": 275,
+    "subtype_counts": {
+      "S2": 215,
+      "S1": 60
+    },
+    "logrank_p": 0.0012695554794651493
+  },
+  "validation": {
+    "n": 90,
+    "subtype_counts": {
+      "S2": 70,
+      "S1": 20
+    },
+    "logrank_p": 0.8585571993650614
+  },
+  "test": {
+    "n": 90,
+    "subtype_counts": {
+      "S2": 71,
+      "S1": 19
+    },
+    "logrank_p": 0.01235772867708511
+  },
+  "descriptors": [
+    {
+      "subtype": "S1",
+      "train_n": 60,
+      "states_with_largest_mean_contribution_increase": [
+        {
+          "state": "T.cell__T_memory_stemlike_candidate",
+          "plot_code": "S17",
+          "delta": 0.6029437497254712
+        },
+        {
+          "state": "B.cell__B_lineage",
+          "plot_code": "S01",
+          "delta": 0.3664903583124664
+        },
+        {
+          "state": "T.cell__cytotoxic_program",
+          "plot_code": "S18",
+          "delta": 0.23455105341685992
+        }
+      ],
+      "interpretation": "Descriptive contribution pattern; no forced immune-suppressed/proliferative naming"
+    },
+    {
+      "subtype": "S2",
+      "train_n": 215,
+      "states_with_largest_mean_contribution_increase": [
+        {
+          "state": "T.CD8__T_dysfunction_candidate",
+          "plot_code": "S12",
+          "delta": 0.2224870826291826
+        },
+        {
+          "state": "T.CD4__T_memory_stemlike_candidate",
+          "plot_code": "S09",
+          "delta": 0.1676485724824452
+        },
+        {
+          "state": "Mal__unresolved",
+          "plot_code": "S06",
+          "delta": 0.10807343663592983
+        }
+      ],
+      "interpretation": "Descriptive contribution pattern; no forced immune-suppressed/proliferative naming"
+    }
+  ]
+}

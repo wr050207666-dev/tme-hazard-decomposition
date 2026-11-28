@@ -1,0 +1,31 @@
+{
+  "version": "candidate_v1_2026-11-07",
+  "status": "Manually curated starting panels, not validated state labels or published signatures copied verbatim. Do not assume a survival direction.",
+  "sources": {
+    "project": "Root research proposal DOCX, sections 4, 7.3 and 8.3",
+    "melanoma": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4944528/",
+    "dataset": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6410377/",
+    "tcell": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7253294/",
+    "macrophage": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10755760/"
+  },
+  "sets": [
+    {"id":"T_lineage","role":"lineage","parent":"T","genes":["CD3D","CD3E","TRAC"],"sources":["project","melanoma"],"note":"Confirm T lineage before interpreting functional panels."},
+    {"id":"CD8_lineage","role":"lineage","parent":"T","genes":["CD8A","CD8B"],"sources":["project","melanoma"],"note":"CD8A alone is not exclusive to T cells; use T lineage and existing annotation."},
+    {"id":"T_dysfunction_candidate","role":"state","parent":"T","genes":["PDCD1","LAG3","HAVCR2","TOX","TIGIT","CTLA4","CXCL13"],"sources":["project","tcell"],"note":"Checkpoint expression can also reflect activation. Validate coordinated expression within T cells; do not predetermine adverse survival."},
+    {"id":"cytotoxic_program","role":"program","parent":"T_or_NK","genes":["NKG7","GNLY","PRF1","GZMB","GZMH","CTSW"],"sources":["project","tcell"],"note":"Shared by T and NK; can coexist with dysfunction. Not an exclusive state label."},
+    {"id":"T_memory_stemlike_candidate","role":"state","parent":"T","genes":["TCF7","CCR7","IL7R","LEF1"],"sources":["tcell"],"note":"Comparison panel; this manually selected panel requires dataset validation."},
+    {"id":"macrophage_lineage","role":"lineage","parent":"Macrophage","genes":["LST1","TYROBP","AIF1","CD68","CSF1R"],"sources":["project","melanoma"],"note":"Several genes are shared across myeloid cells; retain original labels and differential-expression evidence."},
+    {"id":"macrophage_SPP1_candidate","role":"state","parent":"Macrophage","genes":["SPP1","APOE","LGALS3"],"sources":["project","macrophage"],"note":"Candidate SPP1-related panel, not proof of immune suppression; SPP1 also occurs outside macrophages."},
+    {"id":"macrophage_C1Q_candidate","role":"state","parent":"Macrophage","genes":["C1QA","C1QB","C1QC"],"sources":["project","macrophage"],"note":"Keep distinct from SPP1/M2-like panels; C1Q expression alone does not establish adverse prognosis or suppression."},
+    {"id":"macrophage_M2like_candidate","role":"program","parent":"Macrophage","genes":["CD163","MRC1","IL10"],"sources":["project","macrophage"],"note":"Exploratory panel. Sparse IL10 expression is expected; M1/M2 is not a complete taxonomy of TAMs."},
+    {"id":"macrophage_IFN_candidate","role":"program","parent":"Macrophage","genes":["CXCL9","CXCL10","STAT1"],"sources":["macrophage"],"note":"Comparison IFN-related panel; not specific to macrophages, not a universal protective label."},
+    {"id":"fibroblast_ECM","role":"lineage_program","parent":"CAF","genes":["COL1A1","COL1A2","COL3A1","DCN","LUM","PDGFRA"],"sources":["project","melanoma"],"note":"Fibroblast/ECM evidence; normal fibroblasts can share these genes."},
+    {"id":"CAF_activation_candidate","role":"program","parent":"CAF","genes":["FAP","ACTA2","TAGLN","CXCL12"],"sources":["project"],"note":"Not all CAF states express all genes; ACTA2/TAGLN can mark mural cells. Interpret with fibroblast identity."},
+    {"id":"melanoma_melanocytic","role":"lineage_program","parent":"Mal","genes":["MLANA","PMEL","MITF","TYR","DCT"],"sources":["project","melanoma"],"note":"Some malignant cells are MITF-low; preserve original malignant labels, use CNV evidence if needed."},
+    {"id":"melanoma_AXL_candidate","role":"program","parent":"Mal","genes":["AXL","NGFR"],"sources":["project","melanoma"],"note":"Exploratory alternative melanoma program; neither gene alone proves malignancy."},
+    {"id":"proliferation","role":"program","parent":"any_then_gate_Mal","genes":["MKI67","TOP2A","PCNA","TYMS","UBE2C","BIRC5"],"sources":["project","melanoma"],"note":"Proliferation occurs in immune cells too. Proliferating tumor requires malignant identity plus this program."},
+    {"id":"endothelial_lineage","role":"lineage","parent":"Endo.","genes":["PECAM1","VWF","CDH5","EMCN","KDR"],"sources":["project","melanoma"],"note":"Endothelial identity does not itself establish angiogenic activity."},
+    {"id":"angiogenic_endothelial_candidate","role":"program","parent":"Endo.","genes":["ANGPT2","ESM1","KDR","PLVAP"],"sources":["project"],"note":"Exploratory extension to the proposal; validate within endothelial cells with pathway and differential expression. VEGFA is not endothelial-specific."},
+    {"id":"B_lineage","role":"lineage","parent":"B.cell","genes":["MS4A1","CD79A","CD79B","CD19","CD22"],"sources":["dataset","melanoma"],"note":"Comparison lineage; avoid equating expression with a survival effect."}
+  ]
+}

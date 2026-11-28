@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="基于 scSurv 的黑色素瘤生存分析平台，使用 bulk RNA-seq 原始计数。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>TME Atlas · 黑色素瘤生存分析</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="frame masthead-inner">
+      <a class="brand" href="#workspace"><span class="mark" aria-hidden="true">◈</span><span>TME Atlas<small>黑色素瘤生存分析</small></span></a>
+      <nav aria-label="页面导航"><a href="#workspace" class="active">样本分析</a><a href="#method">方法</a></nav>
+      <span class="privacy">本地计算</span>
+    </div>
+  </header>
+  <main class="frame" id="workspace">
+    <div class="intro">
+      <div>
+        <h1>黑色素瘤生存分析</h1>
+        <p>适用于黑色素瘤组织的 bulk RNA-seq 原始计数。</p>
+      </div>
+      <div class="intro-actions">
+        <button class="button button-outline" type="button" id="demo" disabled>示例报告</button>
+        <button class="button csv-button" type="button" id="case" disabled>查看项目案例</button>
+      </div>
+    </div>
+    <div class="workspace bulk-layout">
+      <aside class="panel input-panel" aria-labelledby="input-title">
+        <div class="section-top"><h2 id="input-title">表达计数文件</h2></div>
+        <label class="dropzone" id="dropzone">
+          <input id="bulk-file" type="file" accept=".tsv,.csv,.txt" multiple>
+          <span class="upload-icon" aria-hidden="true">⇧</span>
+          <span><strong>选择或拖入文件</strong><small>每个样本一份文件，可多选</small></span>
+        </label>
+        <div class="input-guidance">
+          <p>支持 GDC STAR Counts TSV，或含 <code>gene</code> 和 <code>count</code> 两列的 CSV、TSV。每份文件需覆盖至少 4,900 个模型基因。</p>
+          <a class="secondary" href="example-bulk.csv" download>下载示例文件</a>
+        </div>
+        <ul id="samples" class="samples" aria-label="样本分析状态"></ul>
+        <div class="batch-actions">
+          <button class="button csv-button" id="run" type="button" disabled>开始分析</button>
+          <button class="secondary" id="cancel" type="button" hidden>取消分析</button>
+          <button class="secondary" id="retry-samples" type="button" hidden>重试失败样本</button>
+          <button class="secondary" id="clear" type="button" hidden>清空列表</button>
+        </div>
+        <p id="reference-status" class="message" role="status"></p>
+        <button class="secondary" id="retry-model" type="button" hidden>重新加载模型</button>
+        <div id="progress-box" class="progress-box" hidden>
+          <progress id="progress"></progress>
+          <p id="progress-detail" class="message" role="status"></p>
+        </div>
+        <p id="status" class="message" role="status"></p>
+        <details class="format-help">
+          <summary>文件格式</summary>
+          <p><code>gene</code> 填人类基因符号，<code>count</code> 填非负整数。GDC 文件读取 <code>gene_name</code> 和 <code>unstranded</code>。请提交原始计数，勿使用 TPM、FPKM 或对数转换值。</p>
+        </details>
+      </aside>
+      <section class="report" aria-labelledby="result-title">
+        <div class="panel report-overview">
+          <div class="section-top">
+            <div><h2 id="result-title">样本报告</h2><p id="report-name" class="report-name"></p></div>
+            <span class="tag tag-teal" id="result-badge" hidden></span>
+          </div>
+          <div id="report-empty" class="empty">
+            <h3 id="empty-title">暂无报告</h3>
+            <p id="empty-detail">选择计数文件后，点击「开始分析」。</p>
+          </div>
+          <div id="overview" hidden>
+            <div class="result-metrics">
+              <div><span>风险分组</span><strong id="risk-group">−</strong><small id="threshold"></small></div>
+              <div><span>风险评分</span><strong id="risk-score">−</strong><small>Cox 线性预测值</small></div>
+              <div><span>匹配基因数</span><strong id="gene-coverage">−</strong><small>按基因符号匹配</small></div>
+            </div>
+            <div class="report-actions">
+              <p>以 TCGA-SKCM 训练组风险评分的中位数分组。</p>
+              <div><button id="print" class="secondary" type="button">打印 / 保存 PDF</button><button id="export" class="button button-outline" type="button">导出数据</button></div>
+            </div>
+            <p class="report-use">仅供科研。临床效用尚未验证。</p>
+          </div>
+        </div>
+        <div id="report-detail" hidden>
+          <section class="panel case-guide" id="case-guide" aria-labelledby="case-title" hidden>
+            <h2 id="case-title">案例解读</h2>
+            <p id="case-source"></p>
+            <p id="case-contributions"></p>
+            <p id="case-risk"></p>
+          </section>
+          <div class="report-grid">
+            <section class="panel chart-panel" aria-labelledby="contribution-title">
+              <div class="section-top"><h2 id="contribution-title">细胞类型贡献</h2></div>
+              <div class="toggle" aria-label="图表显示方式">
+                <button type="button" aria-pressed="true" id="contributions">风险贡献</button>
+                <button type="button" aria-pressed="false" id="fractions">细胞比例</button>
+              </div>
+              <div class="chart-rows" id="chart" role="list" aria-label="各细胞类型的贡献或比例"></div>
+              <div class="legend" id="legend"></div>
+              <p class="chart-note" id="top-note"></p>
+            </section>
+            <section class="panel chart-panel km-panel" aria-labelledby="km-title">
+              <div class="section-top"><h2 id="km-title">Kaplan–Meier 生存曲线</h2></div>
+              <div id="km-legend" class="legend km-legend"></div>
+              <canvas id="km" role="img" aria-label="参考队列的 Kaplan–Meier 生存曲线"></canvas>
+              <p id="km-note" class="chart-note"></p>
+              <p class="chart-note">曲线基于参考队列的随访资料。粗线表示该样本所属风险组。</p>
+            </section>
+          </div>
+          <section class="panel genes-panel gene-result" aria-labelledby="cohort-genes-title">
+            <div class="section-top"><h2 id="cohort-genes-title">高低风险组基因表达差异</h2></div>
+            <p class="chart-note" id="cohort-genes-summary" aria-live="polite">正在读取队列基因结果…</p>
+            <div class="gene-bars" id="cohort-genes-chart" role="list" aria-label="两组基因表达平均差"></div>
+            <p class="chart-note" id="cohort-genes-method"></p>
+          </section>
+          <section class="panel genes-panel gene-result" id="patient-genes-panel" aria-labelledby="patient-genes-title">
+            <div class="section-top"><h2 id="patient-genes-title">本样本的风险关联基因</h2></div>
+            <p class="chart-note" id="patient-genes-status"></p>
+            <div class="gene-bars" id="patient-genes-chart" role="list" aria-label="本样本基因与细胞风险系数的加权相关"></div>
+            <p class="chart-note" id="patient-genes-method"></p>
+          </section>
+          <section class="panel genes-panel" id="genes-panel" aria-labelledby="genes-title">
+            <div class="section-top"><h2 id="genes-title">基因表达</h2></div>
+            <p class="chart-note">列出所选标志基因的计数。CPM 以输入文件的总计数为分母，换算为每百万计数。</p>
+            <div class="table-wrap"><table><thead><tr><th>基因</th><th>标志基因类别</th><th>原始计数</th><th>CPM</th></tr></thead><tbody id="genes"></tbody></table></div>
+          </section>
+        </div>
+      </section>
+    </div>
+    <section class="method" id="method">
+      <div><h2>方法</h2><p>以 GSE115978 为单细胞参考，以 TCGA-SKCM 为建模队列。用 scSurv 反卷积估计样本内 8 类细胞的比例，再计算 Cox 风险评分及各类细胞的贡献。</p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12797213/">scSurv 原始论文</a></div>
+      <div><h3>数据处理</h3><p>计数文件在浏览器内处理，报告保留在当前会话。可导出副本供后续查阅。</p></div>
+    </section>
+  </main>
+  <footer class="frame">TME Atlas</footer>
+</body>
+</html>
